@@ -1,6 +1,7 @@
 #include "Updater.h"
 
 #include <JuceHeader.h>
+#include <juce_cryptography/juce_cryptography.h>
 #include <windows.h>
 #include <atomic>
 
@@ -15,7 +16,7 @@ std::atomic<bool> busy { false };
 
 bool isSha (const juce::String& value)
 {
-    return value.length() >= 7 && value.length() <= 40 && value.containsOnly ("0123456789abcdef");
+    return value.length() == 40 && value.containsOnly ("0123456789abcdef");
 }
 
 juce::String localCommit()
@@ -59,6 +60,13 @@ bool downloadTo (const juce::URL& url, const juce::File& dest)
     out.writeFromInputStream (*stream, -1);
     out.flush();
     return dest.getSize() > 1000000;
+}
+
+bool matchesReleaseDigest (const juce::File& file, const juce::String& digest)
+{
+    return digest.length() == 71 && digest.startsWith ("sha256:")
+        && file.existsAsFile() && file.getSize() > 0
+        && juce::SHA256 (file).toHexString() == digest.substring (7);
 }
 
 bool launchHelper (const juce::File& script)
@@ -120,13 +128,17 @@ UpdateState stagePublishedUpdate()
     const auto release = juce::JSON::parse (body);
     auto remote = release["tag_name"].toString().trim().toLowerCase();
 
-    if (remote.startsWith ("b-"))
-        remote = remote.fromFirstOccurrenceOf ("b-", false, false);
+    if (! remote.startsWith ("b-") || ! isSha (remote.substring (2)))
+        return finish (UpdateState::failed);
 
-    // Only a build tagged with its own commit is a real update. Anything else (including the
-    // original 0.1.0 tag) is left alone so an older file can never replace a newer one.
-    if (! isSha (remote) || remote == localCommit())
+    remote = remote.substring (2);
+    if (remote == localCommit())
         return finish (UpdateState::current);
+
+    // Only GitHub Actions publications with locked release assets are eligible.
+    if (! static_cast<bool> (release["immutable"])
+        || release["author"]["id"].toString() != "41898282")
+        return finish (UpdateState::failed);
 
     const auto updateRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Studio4000Update");
 
@@ -134,7 +146,7 @@ UpdateState stagePublishedUpdate()
     if (updateRoot.getChildFile ("skip-" + remote).existsAsFile())
         return finish (UpdateState::current);
 
-    juce::String assetUrl;
+    juce::String assetUrl, digest;
     if (auto* assets = release["assets"].getArray())
     {
         for (const auto& asset : *assets)
@@ -142,21 +154,31 @@ UpdateState stagePublishedUpdate()
             const auto name = asset["name"].toString();
             const auto url = asset["browser_download_url"].toString();
 
-            if (name.endsWithIgnoreCase ("win64.zip") && url.startsWith (downloadPrefix))
+            if (name.startsWith ("Studio4000-") && name.endsWith ("-win64.zip")
+                && name.containsOnly ("Studio0123456789-.winzp")
+                && url == juce::String (downloadPrefix) + "b-" + remote + "/" + name)
+            {
+                if (assetUrl.isNotEmpty())
+                    return finish (UpdateState::failed);
                 assetUrl = url;
+                digest = asset["digest"].toString();
+            }
         }
     }
 
     if (assetUrl.isEmpty())
         return finish (UpdateState::failed);
 
-    auto work = updateRoot.getChildFile (remote);
-    work.deleteRecursively();
-    work.createDirectory();
+    const auto work = updateRoot.getChildFile (remote + "-" + juce::Uuid().toString());
+    if (work.createDirectory().failed())
+        return finish (UpdateState::failed);
     const auto zipFile = work.getChildFile ("update.zip");
 
-    if (! downloadTo (juce::URL (assetUrl), zipFile))
+    if (! downloadTo (juce::URL (assetUrl), zipFile) || ! matchesReleaseDigest (zipFile, digest))
+    {
+        work.deleteRecursively();
         return finish (UpdateState::failed);
+    }
 
     juce::ZipFile zip (zipFile);
     juce::String packagedCommit;
@@ -185,7 +207,11 @@ UpdateState stagePublishedUpdate()
     }
 
     const auto unpack = work.getChildFile ("unpack");
-    zip.uncompressTo (unpack);
+    if (zip.uncompressTo (unpack).failed())
+    {
+        work.deleteRecursively();
+        return finish (UpdateState::failed);
+    }
     const auto found = unpack.findChildFiles (juce::File::findFiles, true, "Studio 4000.exe");
 
     if (found.isEmpty())
