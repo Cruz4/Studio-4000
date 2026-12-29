@@ -1,8 +1,16 @@
 # Studio 4000
 
-Built Studio 4000 from scratch because making music should not start with a subscription.
+**A free digital audio workstation for Windows.** Record vocals and instruments, arrange takes, edit MIDI, and mix with built-in effects or VST3 plug-ins. Invite another musician into a live session with a room code.
 
-Studio 4000 is a vibe-coded DAW, and it is fully free to use. Record, arrange, mix, and play with someone else, on your own Windows computer. Fully free means the songs you release too: there is no fee, no account, and the music you make is yours. If you are here to create, welcome in. Wishing the best to every artist, producer, and band who opens it.
+[Download for Windows](https://github.com/Cruz4/Studio-4000/releases/latest) · [First session guide](docs/HOW-TO.md) · [Release notes](NEWS.md) · [Support](mailto:akasheet.support@gmail.com)
+
+## Get started
+
+1. Open the [latest release](https://github.com/Cruz4/Studio-4000/releases/latest) and download the file ending in **win64.zip** under **Assets**.
+2. Extract the entire folder to a location you can write to. Keep the files together and open **Studio 4000.exe**.
+3. Open **Help → How Studio 4000 works** to set up your first session.
+
+I built Studio 4000 because making music should be possible without a subscription. You can use the app without an account and release your music without paying me a fee. The music you make is yours.
 
 When a song is ready to meet people, take it to [AKAsheet](https://akasheet.com/?ref=studio4000). It is a new social place where artists can share and sell their music, discover other artists, and connect. It also has a smart notebook with AI tools and pathways. The same mark sits in the top bar, just before search.
 
@@ -28,15 +36,11 @@ Found a bug, or have an idea? Write to [akasheet.support@gmail.com](mailto:akash
 - Live sessions with a room code, voice, and screen share. The app hosts the connection; send the code and the other person joins
 - An in-app guide: Help → How Studio 4000 works
 
-## Use it
+## Updates and sharing
 
-The built app is a folder with `Studio 4000.exe` inside. Run that file, or the Start-menu shortcut after `.\tools\package.ps1 -Install`.
+Published Windows copies check for updates online at startup. Use **Help → Check for updates** to check manually or **Help → What's new** to read the notes. Only official releases from this repository feed the updater. Editing a fork or merging source changes does not publish a build.
 
-If you are online, the app checks the public project every time it opens and updates itself when a newer build is published. Help → Check for updates does the same thing on demand, and Help → What's new shows the version and the notes. A push to the main branch publishes that build. This applies to the installed app and to a copy unzipped from a published build.
-
-To hand someone a copy, zip that whole folder and send it. They unzip it and run the exe. Having the file does not put them in your session. Both people open the app, one hosts, and the other joins with the room code.
-
-The longer guide is [docs/HOW-TO.md](docs/HOW-TO.md): first session, sharing a copy, recording, mixing, the assistant, live sessions, and how to build.
+Share the [official download link](https://github.com/Cruz4/Studio-4000/releases/latest) with collaborators. To play together, one person hosts a session and shares the room code with the other.
 
 ## Build
 
@@ -48,7 +52,7 @@ Windows, Visual Studio 2022 with the C++ workload, CMake, and Node.js 18 or newe
 .\tools\package.ps1 -Install
 ```
 
-`fetch-deps.ps1` clones [Tracktion Engine](https://github.com/Tracktion/tracktion_engine) at the commit this app is written against and applies one small monitor patch. The script also downloads the official ASIO SDK and the WebView2 package. Windows releases require ASIO support. Details are in the how-to.
+`fetch-deps.ps1` clones [Tracktion Engine](https://github.com/Tracktion/tracktion_engine) at the commit this app is written against and applies the project's patches. The script also downloads the official ASIO SDK and the WebView2 package. Windows releases require ASIO support. Details are in the how-to.
 
 ## Notices
 
