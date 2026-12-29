@@ -2,7 +2,7 @@
 
 **A free digital audio workstation for Windows.** Record vocals and instruments, arrange takes, edit MIDI, and mix with built-in effects or VST3 plug-ins. Invite another musician into a live session with a room code.
 
-[Download for Windows](https://github.com/Cruz4/Studio-4000/releases/latest) · [First session guide](docs/HOW-TO.md) · [Release notes](NEWS.md) · [Support](mailto:akasheet.support@gmail.com)
+[Download for Windows](https://github.com/Cruz4/Studio-4000/releases/latest) · [First session guide](docs/HOW-TO.md) · [Release notes](NEWS.md) · [Support](mailto:akasheet.support@gmail.com) · [☕ Buy Me a Coffee](https://buymeacoffee.com/b4bdev)
 
 ## Get started
 
@@ -14,7 +14,6 @@ I built Studio 4000 because making music should be possible without a subscripti
 
 When a song is ready to meet people, take it to [AKAsheet](https://akasheet.com/?ref=studio4000). It is a new social place where artists can share and sell their music, discover other artists, and connect. It also has a smart notebook with AI tools and pathways. The same mark sits in the top bar, just before search.
 
-If Studio 4000 is useful, you can [buy me a coffee](https://buymeacoffee.com/b4bdev). That is optional. The app stays free either way.
 
 Found a bug, or have an idea? Write to [akasheet.support@gmail.com](mailto:akasheet.support@gmail.com). The same link is under Help inside the app. Everything is still being tested and suggestions and feedback are highly welcomed.
 
@@ -66,7 +65,3 @@ Studio 4000 is operated by COMMODIOUS WORKS LLC.
 © 2026 COMMODIOUS WORKS LLC. All rights reserved.
 
 Studio 4000 was built from scratch. It is not made by Steinberg, JUCE, Tracktion, or Airwindows. VST is a registered trademark of Steinberg Media Technologies GmbH. ASIO is a trademark of Steinberg.
-
-## Tip
-
-[buymeacoffee.com/b4bdev](https://buymeacoffee.com/b4bdev)
