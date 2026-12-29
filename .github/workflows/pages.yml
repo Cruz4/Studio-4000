@@ -1,28 +1,38 @@
 name: Publish browser preview
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Publish this main build to users
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository_id == '1421744427' &&
+      github.repository_owner_id == '70183964' &&
+      github.actor_id == '70183964' &&
+      github.triggering_actor == 'Cruz4' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.confirm == true
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # checkout@v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # setup-node@v4
         with:
           node-version: 20
           cache: npm
@@ -32,9 +42,28 @@ jobs:
         working-directory: ui
         run: npm ci && npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # upload-pages-artifact@v3
         with:
           path: ui/dist
 
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository_id == '1421744427' &&
+      github.repository_owner_id == '70183964' &&
+      github.actor_id == '70183964' &&
+      github.triggering_actor == 'Cruz4' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.confirm == true
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # deploy-pages@v4
