@@ -107,3 +107,13 @@ jobs:
           test -n "$best"
           title="Studio 4000 v${best%.*}.$(( ${best##*.} + 1 ))"
           gh release create "$tag" "${files[0]}" --target "$GITHUB_SHA" --title "$title" --notes-file NEWS.md --latest
+          # GitHub signs the release record after publication. Allow for propagation.
+          for delay in 0 5 10 20 40; do
+            sleep "$delay"
+            if gh release verify-asset "$tag" "${files[0]}" --repo "$GH_REPO"; then
+              echo "Verified GitHub's signed release attestation for $tag"
+              exit 0
+            fi
+          done
+          echo "::error::Release published but its signed attestation could not be verified. Investigate before distributing."
+          exit 1
