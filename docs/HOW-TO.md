@@ -14,7 +14,7 @@ After a build, this installs for the current Windows user and adds a Start-menu 
 
 The app lands in `%LOCALAPPDATA%\Programs\Studio 4000\`. Run `Studio 4000.exe` there, or open **Studio 4000** from the Start menu.
 
-While a published copy is online, it checks for a newer build when it opens and every few minutes after. Help → Check for updates runs that check immediately. Help → What's new shows the version and the notes from the latest published build. A push to the main branch of the public project publishes the build, and the app downloads it and reopens, whether it lives in the install folder or was unzipped somewhere else. It waits if you are playing or recording. A copy you built yourself, in the build folder, does not replace itself.
+While a published copy is online, it checks for a newer build when it opens and every few minutes after. Help → Check for updates runs that check immediately. Help → What's new shows the version and the notes from the latest published build. The repository owner starts each official Windows release manually. A push or merge alone does not publish an update. When a new release is available, a writable installed or extracted copy can download the update and reopen. It waits if you are playing or recording. A copy you built yourself, in the build folder, does not replace itself.
 
 `.\tools\package.ps1` without `-Install` only writes a portable zip at `dist\Studio4000-0.1.0-win64.zip`.
 
