@@ -125,6 +125,7 @@ target_link_libraries(Studio4000 PRIVATE
     juce::juce_audio_processors
     juce::juce_audio_utils
     juce::juce_gui_extra
+    juce::juce_cryptography
     juce::juce_dsp
     juce::juce_recommended_config_flags)
 
